@@ -1,0 +1,765 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#07070f;color:#e8e8f5;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;line-height:1.6;}
+.app{max-width:960px;margin:0 auto;padding:1rem;}
+
+.hero{border-radius:22px;padding:2rem 1.5rem;margin-bottom:1.2rem;background:#0d0d1e;border:1.5px solid #f472b644;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;left:-60px;width:220px;height:220px;background:#f472b60d;border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-40px;right:-40px;width:160px;height:160px;background:#22d3ee0d;border-radius:50%;}
+.hero h1{font-size:clamp(20px,5vw,30px);font-weight:800;background:linear-gradient(90deg,#f472b6,#a78bfa,#22d3ee,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+.hero p{font-size:clamp(13px,2.5vw,15px);color:#5a5a8a;margin-bottom:1rem;}
+.hero-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.hero-pill{background:#13132a;border:1px solid #f472b644;border-radius:20px;padding:5px 16px;font-size:13px;color:#f9a8d4;font-weight:700;}
+
+.nav-wrap{background:#0d0d1e;border:1px solid #1e1e3a;border-radius:14px;padding:.6rem;margin-bottom:1.2rem;display:flex;gap:6px;flex-wrap:wrap;}
+.ntab{padding:9px 14px;border-radius:10px;border:1.5px solid #1e1e3a;font-size:13px;font-weight:700;cursor:pointer;background:#07070f;color:#44446a;transition:all .2s;white-space:nowrap;}
+.ntab:hover{border-color:#f472b6;color:#f9a8d4;}
+.ntab.on{color:#07070f;border-color:transparent;}
+
+.sec{display:none;}.sec.on{display:block;}
+
+.card{background:#0d0d1e;border:1px solid #1e1e3a;border-radius:18px;padding:1.4rem;margin-bottom:1.1rem;}
+.card-hdr{display:flex;align-items:center;gap:12px;margin-bottom:1rem;}
+.card-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.card-ttl{font-size:clamp(15px,3vw,18px);font-weight:800;color:#e0dfff;}
+.card-sub{font-size:13px;color:#44446a;}
+
+.instr{border-left:3px solid #f472b6;border-radius:0 10px 10px 0;background:#1a0d1a;padding:12px 15px;margin-bottom:1rem;font-size:14px;color:#f9a8d4;font-weight:600;}
+.tip{display:flex;gap:10px;background:#0f0a20;border-radius:10px;padding:10px 14px;margin-bottom:.8rem;font-size:14px;color:#c4b5fd;border:1px solid #a78bfa22;}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:10px;border:1.5px solid #1e1e3a;background:#0d0d1e;color:#c4b5fd;font-size:14px;cursor:pointer;font-weight:700;transition:all .2s;}
+.btn:hover{border-color:#f472b6;background:#1a0d1a;}
+.btn.pri{background:#f472b6;color:#07070f;border-color:#f472b6;font-weight:800;}
+.btn.pri:hover{background:#ec4899;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:1rem;}
+
+.sound-btn{display:inline-flex;align-items:center;gap:4px;background:#f472b618;border:1.5px solid #f472b644;border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12px;color:#f9a8d4;font-weight:700;transition:all .2s;white-space:nowrap;}
+.sound-btn:hover{background:#f472b633;}
+.sound-btn.playing{background:#f472b6;color:#07070f;}
+
+.lv-badge{display:inline-block;border-radius:5px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px;}
+.lv-all{background:#13132a;color:#a78bfa;}
+.lv-adv{background:#0a2015;color:#34d399;}
+
+.progress-wrap{background:#13132a;border-radius:20px;height:10px;overflow:hidden;margin-bottom:1rem;}
+.progress-bar{height:10px;border-radius:20px;background:linear-gradient(90deg,#f472b6,#a78bfa);transition:width .4s;}
+
+.conn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:1rem;}
+.conn-card{border-radius:14px;padding:1.2rem;border:2px solid;transition:all .2s;cursor:pointer;}
+.conn-card:hover{transform:scale(1.02);}
+.conn-word{font-size:clamp(22px,4vw,28px);font-weight:800;margin-bottom:6px;}
+.conn-es{font-size:14px;font-weight:700;margin-bottom:6px;opacity:.9;}
+.conn-use{font-size:13px;opacity:.75;margin-bottom:8px;}
+.conn-ex{font-size:13px;font-style:italic;margin-top:6px;opacity:.85;}
+.conn-sound{margin-top:8px;}
+
+.q-box{border-radius:14px;padding:1.3rem;margin-bottom:1rem;background:#13132a;border:1px solid #1e1e3a;}
+.q-txt{font-size:clamp(14px,3vw,16px);font-weight:700;color:#e0dfff;margin-bottom:1rem;line-height:1.7;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.opt{padding:13px;border-radius:10px;border:1.5px solid #1e1e3a;background:#0d0d1e;font-size:15px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s;color:#c4b5fd;}
+.opt:hover{border-color:#f472b6;background:#1a0d1a;}
+.opt.ok{border-color:#10b981;background:#051810;color:#34d399;}
+.opt.err{border-color:#ef4444;background:#1a0505;color:#fca5a5;}
+
+.score-box{border-radius:14px;padding:1.1rem;text-align:center;margin-top:1rem;background:#13132a;border:1px solid #1e1e3a;}
+.score-num{font-size:clamp(28px,5vw,38px);font-weight:800;color:#f472b6;}
+.score-lbl{font-size:14px;color:#44446a;margin-top:4px;}
+
+.fill-row{padding:13px 0;border-bottom:1px solid #13132a;display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.fill-row:last-child{border-bottom:none;}
+.fill-sent{font-size:clamp(13px,2.5vw,15px);color:#e0dfff;display:flex;align-items:center;flex-wrap:wrap;gap:6px;line-height:2;}
+.fill-inp{border:none;border-bottom:2px solid #f472b644;background:transparent;font-size:15px;width:110px;outline:none;color:#f9a8d4;font-weight:700;padding:2px 4px;text-align:center;}
+.fill-inp:focus{border-bottom-color:#f472b6;}
+.fill-inp.ok{border-bottom-color:#10b981;color:#34d399;}
+.fill-inp.err{border-bottom-color:#ef4444;color:#fca5a5;}
+.fill-hint{font-size:12px;color:#2a2a50;font-style:italic;}
+
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:560px;margin:0 auto;}
+.mem-card{border-radius:12px;min-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1.5px solid #1e1e3a;background:#13132a;font-size:13px;font-weight:700;transition:all .2s;color:#33335a;gap:3px;text-align:center;padding:8px;}
+.mem-card.face{background:#1a0d1a;color:#e0dfff;border-color:#f472b666;}
+.mem-card.matched{border-color:#10b981;background:#051810;color:#34d399;}
+.mem-card.wf{border-color:#ef4444;background:#1a0505;}
+
+.dialog-line{margin-bottom:.85rem;display:flex;align-items:flex-start;gap:8px;}
+.dialog-sp{font-weight:700;min-width:70px;flex-shrink:0;font-size:14px;}
+.dialog-speech{color:#e0dfff;font-size:14px;line-height:1.6;}
+.dialog-tr{font-size:12px;color:#2a2a50;font-style:italic;display:none;}
+
+.audio-player{background:#13132a;border:1px solid #1e1e3a;border-radius:13px;padding:1rem;margin-bottom:1rem;}
+.audio-title{font-size:13px;font-weight:700;color:#f9a8d4;margin-bottom:.7rem;}
+.audio-btn{display:inline-flex;align-items:center;gap:7px;background:#7c1a4a;border:none;border-radius:10px;padding:10px 17px;cursor:pointer;font-size:14px;color:#fff;font-weight:700;transition:all .2s;margin-right:8px;margin-bottom:6px;}
+.audio-btn:hover{background:#9d1f5e;}
+.audio-btn.playing{background:#7c3aed;}
+.audio-status{font-size:12px;color:#33335a;margin-top:.5rem;}
+
+.reading-text{background:#13132a;border:1px solid #1e1e3a;border-radius:12px;padding:1.2rem;font-size:clamp(13px,2.5vw,15px);line-height:2;color:#e0dfff;margin-bottom:1rem;}
+.hl-and{color:#22d3ee;font-weight:700;}
+.hl-but{color:#f472b6;font-weight:700;}
+.hl-because{color:#fbbf24;font-weight:700;}
+.hl-so{color:#34d399;font-weight:700;}
+
+.hw-block{background:#13132a;border-radius:12px;padding:1rem;margin-bottom:1rem;border:1px solid #1e1e3a;}
+.hw-title{font-size:14px;font-weight:700;color:#f9a8d4;margin-bottom:.6rem;}
+.hw-body{font-size:14px;color:#6666aa;line-height:1.9;}
+
+.ag-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #13132a;}
+.ag-item:last-child{border-bottom:none;}
+.ag-time{font-size:12px;border-radius:8px;padding:4px 11px;min-width:76px;text-align:center;flex-shrink:0;margin-top:2px;font-weight:700;color:#07070f;}
+.ag-txt{font-size:14px;color:#c4b5fd;line-height:1.6;}
+.ag-txt small{color:#2a2a50;font-size:12px;}
+
+.why-box{font-size:13px;color:#fbbf24;background:#07070f;border-radius:8px;padding:9px 12px;margin-top:.6rem;display:none;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="hero">
+  <h1>Connectors — AND · BUT · BECAUSE · SO</h1>
+  <p>Clase de 60 minutos · Padre e hijo · Conecta tus ideas en inglés como un nativo</p>
+  <div class="hero-pills">
+    <span class="hero-pill">60 min</span>
+    <span class="hero-pill">🔊 Audio completo</span>
+    <span class="hero-pill">Principiante + Intermedio</span>
+    <span class="hero-pill">AND · BUT · BECAUSE · SO</span>
+  </div>
+</div>
+
+<div class="nav-wrap" id="nav-wrap"></div>
+
+<!-- AGENDA -->
+<div class="sec on" id="sec-agenda">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#1a0d1a;">📋</div><div><div class="card-ttl">Plan de la clase</div><div class="card-sub">60 minutos organizados paso a paso</div></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#f472b6;">0–5</span><div class="ag-txt"><strong>Calentamiento</strong><br><small>¿Qué palabras usan para conectar frases en español? (y, pero, porque, entonces…)</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#a78bfa;">5–18</span><div class="ag-txt"><strong>Lección: Los 4 conectores</strong> <span class="lv-badge lv-all">todos</span><br><small>AND, BUT, BECAUSE, SO — significado, uso y ejemplos con audio</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#22d3ee;">18–27</span><div class="ag-txt"><strong>Listening — Un diálogo real</strong> <span class="lv-badge lv-all">todos</span><br><small>Escucha una conversación coloquial. Preguntas de comprensión</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#fbbf24;">27–35</span><div class="ag-txt"><strong>Reading — Lee el texto</strong> <span class="lv-badge lv-all">todos</span><br><small>Texto con los 4 conectores marcados en colores. Audio incluido</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#10b981;">35–44</span><div class="ag-txt"><strong>Quiz — ¿Cuál conector va?</strong> <span class="lv-badge lv-all">todos</span><br><small>10 preguntas de selección múltiple. ¡Compitan!</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#ef4444;">44–53</span><div class="ag-txt"><strong>Writing — Completa la oración</strong> <span class="lv-badge lv-adv">más reto</span><br><small>10 oraciones para completar con el conector correcto</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#34d399;">53–60</span><div class="ag-txt"><strong>Memory + Tarea para casa</strong><br><small>Juego de parejas y material listo para practicar solos</small></div></div>
+  </div>
+  <div class="tip">💡 Navega con los botones de arriba. Presiona 🔊 en cualquier lugar para escuchar la pronunciación completa.</div>
+</div>
+
+<!-- LECCIÓN -->
+<div class="sec" id="sec-leccion">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#1a0d1a;">📖</div><div><div class="card-ttl">Los 4 conectores básicos</div><div class="card-sub">Palabras pequeñas que unen ideas — con audio en cada ejemplo</div></div></div>
+    <div class="instr">Los conectores son palabras que unen dos ideas en una sola oración. ¡Son súper usados en el inglés del día a día! Aprende uno a uno con sus ejemplos.</div>
+    <div class="conn-grid" id="conn-grid"></div>
+    <div style="background:#13132a;border-radius:12px;padding:1rem;border:1px solid #1e1e3a;margin-top:.5rem;">
+      <div style="font-size:14px;font-weight:700;color:#f9a8d4;margin-bottom:.75rem;">📌 Resumen rápido — ¿Cuándo usar cada uno?</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;">
+        <div style="background:#07070f;border-radius:9px;padding:10px;border:1px solid #22d3ee33;">
+          <div style="color:#22d3ee;font-weight:800;font-size:16px;">AND</div>
+          <div style="font-size:13px;color:#9999cc;margin-top:4px;">Para <strong style="color:#e0dfff;">agregar</strong> información similar<br><em>"I like pizza <span style="color:#22d3ee;">and</span> pasta."</em></div>
+          <button class="sound-btn" style="margin-top:7px;" onclick="speak('I like pizza and pasta.')">🔊 Escuchar</button>
+        </div>
+        <div style="background:#07070f;border-radius:9px;padding:10px;border:1px solid #f472b633;">
+          <div style="color:#f472b6;font-weight:800;font-size:16px;">BUT</div>
+          <div style="font-size:13px;color:#9999cc;margin-top:4px;">Para <strong style="color:#e0dfff;">contrastar</strong> o dar un opuesto<br><em>"I'm tired <span style="color:#f472b6;">but</span> happy."</em></div>
+          <button class="sound-btn" style="margin-top:7px;" onclick="speak('I am tired but happy.')">🔊 Escuchar</button>
+        </div>
+        <div style="background:#07070f;border-radius:9px;padding:10px;border:1px solid #fbbf2433;">
+          <div style="color:#fbbf24;font-weight:800;font-size:16px;">BECAUSE</div>
+          <div style="font-size:13px;color:#9999cc;margin-top:4px;">Para dar una <strong style="color:#e0dfff;">razón o causa</strong><br><em>"I'm late <span style="color:#fbbf24;">because</span> of traffic."</em></div>
+          <button class="sound-btn" style="margin-top:7px;" onclick="speak('I am late because of traffic.')">🔊 Escuchar</button>
+        </div>
+        <div style="background:#07070f;border-radius:9px;padding:10px;border:1px solid #34d39933;">
+          <div style="color:#34d399;font-weight:800;font-size:16px;">SO</div>
+          <div style="font-size:13px;color:#9999cc;margin-top:4px;">Para dar una <strong style="color:#e0dfff;">consecuencia o resultado</strong><br><em>"It was raining <span style="color:#34d399;">so</span> I stayed home."</em></div>
+          <button class="sound-btn" style="margin-top:7px;" onclick="speak('It was raining so I stayed home.')">🔊 Escuchar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LISTENING -->
+<div class="sec" id="sec-listening">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#091820;">🎧</div><div><div class="card-ttl">Listening — Weekend plans</div><div class="card-sub">Planificando el fin de semana</div></div></div>
+    <div class="instr">Primero escucha el audio completo sin leer. Luego escúchalo de nuevo mientras lees. Por último, activa la traducción. El adolescente = Alex, el papá = Dad.</div>
+    <div class="audio-player">
+      <div class="audio-title">🔊 Diálogo completo — Weekend plans</div>
+      <button class="audio-btn" id="btn-dialog" onclick="playDialog()">▶ Reproducir diálogo</button>
+      <button class="audio-btn" style="background:#374151;" onclick="stopAll()">⏹ Detener</button>
+      <div class="audio-status" id="dialog-status">Presiona ▶ para escuchar</div>
+    </div>
+    <div id="dialog-content"></div>
+    <div class="btn-row"><button class="btn" id="btn-tr" onclick="toggleTr()">Mostrar traducción</button></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#091820;">✅</div><div><div class="card-ttl">Preguntas de comprensión</div></div></div>
+    <div class="instr">Respondan estas preguntas. ¡Compitan a ver quién responde primero!</div>
+    <div id="listen-qs"></div>
+  </div>
+</div>
+
+<!-- READING -->
+<div class="sec" id="sec-reading">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#1a1808;">📖</div><div><div class="card-ttl">Reading — My brother's new job</div><div class="card-sub"><span class="hl-and">AND</span> · <span class="hl-but">BUT</span> · <span class="hl-because">BECAUSE</span> · <span class="hl-so">SO</span></div></div></div>
+    <div class="instr">Lee el texto en voz alta. Cada conector está marcado con un color diferente. Escucha el audio si necesitas ayuda.</div>
+    <div class="audio-player">
+      <div class="audio-title">🔊 Escuchar texto completo</div>
+      <button class="audio-btn" id="btn-read" onclick="playReading()">▶ Escuchar lectura</button>
+      <button class="audio-btn" style="background:#374151;" onclick="stopAll()">⏹ Detener</button>
+      <div class="audio-status" id="read-status">Presiona ▶ para escuchar</div>
+    </div>
+    <div class="reading-text">
+      My brother just got a new job, <span class="hl-and">and</span> he is really excited about it. The office is far from home, <span class="hl-but">but</span> he doesn't mind <span class="hl-because">because</span> the salary is great. He wanted a change <span class="hl-so">so</span> he applied for the position last month.<br><br>
+      His new boss is strict <span class="hl-but">but</span> very fair. My brother works hard <span class="hl-and">and</span> always arrives on time. He sometimes stays late <span class="hl-because">because</span> there is a lot to do. The team is friendly, <span class="hl-so">so</span> he feels comfortable there.<br><br>
+      He is happy with his decision, <span class="hl-and">and</span> our whole family is proud of him. He was nervous at first, <span class="hl-but">but</span> now he feels confident. I think this job is perfect for him <span class="hl-because">because</span> he loves challenges. Everything worked out well, <span class="hl-so">so</span> we are all celebrating this weekend!
+    </div>
+    <div id="reading-qs"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="sec" id="sec-quiz">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#091820;">🎯</div><div><div class="card-ttl">Quiz — ¿Cuál conector va?</div><div class="card-sub">10 preguntas · ¡Compitan!</div></div></div>
+    <div class="instr">Lee la oración y elige el conector correcto. Después de responder verás una explicación del porqué. ¡Al responder escucharás la oración completa!</div>
+    <div class="progress-wrap"><div class="progress-bar" id="qpbar" style="width:0%;"></div></div>
+    <div id="quiz-area"></div>
+    <div class="score-box" id="quiz-score" style="display:none;">
+      <div class="score-num" id="qsnum">0/10</div>
+      <div class="score-lbl" id="qsmsg"></div>
+    </div>
+    <div class="btn-row"><button class="btn pri" onclick="startQuiz()">Reiniciar</button></div>
+  </div>
+</div>
+
+<!-- WRITING -->
+<div class="sec" id="sec-writing">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#1a0505;">✍️</div><div><div class="card-ttl">Writing — Completa con el conector</div><div class="card-sub">Escribe AND, BUT, BECAUSE o SO</div></div></div>
+    <div class="instr">Escribe el conector correcto en cada espacio. La pista en gris te indica qué tipo de relación hay entre las ideas. ¡Presiona 🔊 para escuchar cada oración!</div>
+    <div id="fill-area"></div>
+    <div class="btn-row">
+      <button class="btn pri" onclick="checkFill()">Verificar</button>
+      <button class="btn" onclick="revealFill()">Ver respuestas</button>
+      <button class="btn" onclick="resetFill()">Reiniciar</button>
+    </div>
+    <div class="score-box" id="fill-score" style="display:none;">
+      <div class="score-num" id="fill-snum">0/10</div>
+      <div class="score-lbl">Respuestas correctas</div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMORY -->
+<div class="sec" id="sec-memory">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#1a0d1a;">🃏</div><div><div class="card-ttl">Memory — Conector ↔ Significado</div><div class="card-sub">Encuentra las parejas</div></div></div>
+    <div class="instr">Haz clic en dos tarjetas. Si el conector en inglés y su uso en español coinciden, ¡encontraste una pareja! Al acertar escucharás un ejemplo.</div>
+    <div class="mem-grid" id="mem-grid"></div>
+    <div class="score-box">
+      <div class="score-num" id="mem-score">0 / 8</div>
+      <div class="score-lbl">Parejas encontradas</div>
+    </div>
+    <div id="mem-win" style="display:none;border-radius:10px;padding:1rem;background:#051810;border:2px solid #10b981;text-align:center;font-size:16px;font-weight:800;color:#34d399;margin-top:.75rem;">¡¡Excelente!! ¡Encontraron todas las parejas! 🎉</div>
+    <div class="btn-row"><button class="btn pri" onclick="startMemory()">Nuevo juego</button></div>
+  </div>
+</div>
+
+<!-- TAREA -->
+<div class="sec" id="sec-tarea">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#051810;">📝</div><div><div class="card-ttl">Tarea para casa</div><div class="card-sub">15–20 min · Nuevo audio + nueva lectura + escritura · Todo incluido</div></div></div>
+    <div class="instr">Sin buscar nada externo. ¡Todo está aquí! Pueden hacerla juntos o cada uno por su cuenta.</div>
+
+    <div class="hw-block">
+      <div class="hw-title">🎧 Tarea 1 — Listening: Nuevo diálogo</div>
+      <div class="audio-player" style="background:#0d0d1e;">
+        <div class="audio-title">🔊 Diálogo tarea: A bad day at work</div>
+        <button class="audio-btn" id="hw-d-btn" onclick="playHWDialog()">▶ Escuchar diálogo</button>
+        <button class="audio-btn" style="background:#374151;" onclick="stopAll()">⏹ Detener</button>
+        <div class="audio-status" id="hw-d-status">Presiona ▶ para escuchar</div>
+      </div>
+      <div id="hw-dialog-content"></div>
+      <div class="btn-row"><button class="btn" id="hw-tr-btn" onclick="toggleHWTr()">Mostrar traducción</button></div>
+      <div class="hw-body" style="margin-top:.8rem;">
+        <strong style="color:#f9a8d4;">Preguntas de comprensión:</strong><br>
+        1. ¿Por qué fue un mal día? <em style="color:#2a2a50;">(Because the boss was angry and there were many problems)</em><br>
+        2. ¿Qué hizo al llegar a casa? <em style="color:#2a2a50;">(He ordered pizza and watched TV)</em><br>
+        3. ¿Por qué no fue al gym? <em style="color:#2a2a50;">(Because he was too tired)</em>
+      </div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">📖 Tarea 2 — Reading: Nuevo texto</div>
+      <button class="audio-btn" id="hw-r-btn" onclick="playHWReading()" style="margin-bottom:.4rem;">▶ Escuchar texto</button>
+      <button class="audio-btn" style="background:#374151;margin-bottom:.4rem;" onclick="stopAll()">⏹ Detener</button>
+      <div class="audio-status" id="hw-r-status"></div>
+      <div class="reading-text" style="margin-top:.7rem;">
+        My friend Lucia loves cooking, <span class="hl-and">and</span> she is very good at it. She wanted to open a restaurant, <span class="hl-but">but</span> she didn't have enough money. She started saving <span class="hl-because">because</span> her dream was important to her. She worked two jobs, <span class="hl-so">so</span> she was always tired.<br><br>
+        After two years, she had enough money, <span class="hl-and">and</span> she finally opened her restaurant. The food was delicious <span class="hl-but">but</span> the location was not great. She was worried <span class="hl-because">because</span> there were not many customers at first. She started using social media, <span class="hl-so">so</span> more people found out about her place.<br><br>
+        Now the restaurant is full every weekend, <span class="hl-and">and</span> she is very proud. It was hard <span class="hl-but">but</span> totally worth it!
+      </div>
+      <div class="hw-body">
+        <strong style="color:#f9a8d4;">Preguntas:</strong><br>
+        1. ¿Por qué Lucia trabajaba dos empleos? <em style="color:#2a2a50;">(Because she wanted to save money to open a restaurant)</em><br>
+        2. ¿Qué hizo para conseguir más clientes? <em style="color:#2a2a50;">(She started using social media)</em><br>
+        3. Cuenten cuántas veces aparece cada conector. <em style="color:#2a2a50;">(AND=5, BUT=4, BECAUSE=3, SO=3)</em>
+      </div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">✍️ Tarea 3 — Writing: Nuevas oraciones</div>
+      <div id="hw-fill-area"></div>
+      <div class="btn-row">
+        <button class="btn pri" onclick="checkHWFill()">Verificar</button>
+        <button class="btn" onclick="revealHWFill()">Ver respuestas</button>
+        <button class="btn" onclick="resetHWFill()">Reiniciar</button>
+      </div>
+      <div class="score-box" id="hw-fill-score" style="display:none;">
+        <div class="score-num" id="hw-fill-snum">0/8</div>
+        <div class="score-lbl">Respuestas correctas</div>
+      </div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">🌟 Bonus — Escribe tus propias oraciones</div>
+      <div class="hw-body">
+        Escribe 4 oraciones en inglés, una con cada conector. Habla de tu vida, tu familia o tu rutina.<br><br>
+        <span style="color:#22d3ee;font-style:italic;">AND: "I like coffee and tea."</span><br>
+        <span style="color:#f472b6;font-style:italic;">BUT: "I wanted to go out but it was raining."</span><br>
+        <span style="color:#fbbf24;font-style:italic;">BECAUSE: "I'm happy because it's Friday."</span><br>
+        <span style="color:#34d399;font-style:italic;">SO: "I was hungry so I made a sandwich."</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+// ── SPEAK ──────────────────────────────────────────────────────────────────
+function speak(text, cb) {
+  if (!window.speechSynthesis) { if (cb) cb(); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.86; u.pitch = 1.05;
+  if (cb) u.onend = cb;
+  window.speechSynthesis.speak(u);
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────
+const SECS = [
+  {id:'agenda',   label:'Plan',        color:'#f472b6'},
+  {id:'leccion',  label:'Lección',     color:'#a78bfa'},
+  {id:'listening',label:'Listening',   color:'#22d3ee'},
+  {id:'reading',  label:'Reading',     color:'#fbbf24'},
+  {id:'quiz',     label:'Quiz',        color:'#10b981'},
+  {id:'writing',  label:'Writing',     color:'#ef4444'},
+  {id:'memory',   label:'Memory',      color:'#a78bfa'},
+  {id:'tarea',    label:'Tarea',       color:'#34d399'},
+];
+function switchTo(id) {
+  SECS.forEach(s => {
+    const b = document.getElementById('nb-' + s.id);
+    const sec = document.getElementById('sec-' + s.id);
+    const on = s.id === id;
+    if (b) { b.classList.toggle('on', on); b.style.background = on ? s.color : ''; b.style.color = on ? '#07070f' : ''; b.style.borderColor = on ? s.color : ''; }
+    if (sec) sec.classList.toggle('on', on);
+  });
+}
+const nw = document.getElementById('nav-wrap');
+SECS.forEach(s => {
+  const b = document.createElement('button');
+  b.className = 'ntab' + (s.id === 'agenda' ? ' on' : '');
+  b.id = 'nb-' + s.id; b.textContent = s.label;
+  if (s.id === 'agenda') { b.style.background = s.color; b.style.color = '#07070f'; b.style.borderColor = s.color; }
+  b.addEventListener('click', () => switchTo(s.id));
+  nw.appendChild(b);
+});
+
+// ── LESSON DATA ──────────────────────────────────────────────────────────
+const connData = [
+  {
+    word: 'AND', color: '#22d3ee', bg: '#091820', border: '#22d3ee44',
+    es: 'Y — para agregar ideas similares',
+    use: 'Se usa para unir dos ideas positivas o relacionadas',
+    examples: [
+      {en: 'I like coffee and tea.', es: 'Me gusta el café y el té.'},
+      {en: 'She is smart and funny.', es: 'Ella es inteligente y graciosa.'},
+      {en: 'He went to the store and bought milk.', es: 'Él fue a la tienda y compró leche.'},
+    ]
+  },
+  {
+    word: 'BUT', color: '#f472b6', bg: '#1a0d1a', border: '#f472b644',
+    es: 'PERO — para contrastar o dar un opuesto',
+    use: 'Se usa cuando la segunda idea contrasta o sorprende',
+    examples: [
+      {en: "I'm tired but happy.", es: 'Estoy cansado pero feliz.'},
+      {en: 'I like pizza but not sushi.', es: 'Me gusta la pizza pero no el sushi.'},
+      {en: 'She wanted to go but she had to work.', es: 'Ella quería ir pero tenía que trabajar.'},
+    ]
+  },
+  {
+    word: 'BECAUSE', color: '#fbbf24', bg: '#1a1405', border: '#fbbf2444',
+    es: 'PORQUE — para dar una razón o causa',
+    use: 'Se usa para explicar el motivo de algo',
+    examples: [
+      {en: "I'm tired because I didn't sleep.", es: 'Estoy cansado porque no dormí.'},
+      {en: 'She studied hard because she wanted to pass.', es: 'Ella estudió mucho porque quería pasar.'},
+      {en: "He's happy because it's Friday.", es: 'Él está feliz porque es viernes.'},
+    ]
+  },
+  {
+    word: 'SO', color: '#34d399', bg: '#051810', border: '#34d39944',
+    es: 'ENTONCES / ASÍ QUE — para dar un resultado',
+    use: 'Se usa para mostrar la consecuencia de algo',
+    examples: [
+      {en: 'I was hungry so I ordered pizza.', es: 'Tenía hambre así que pedí pizza.'},
+      {en: 'It was late so we took a taxi.', es: 'Era tarde así que tomamos un taxi.'},
+      {en: 'She studied a lot so she passed the exam.', es: 'Ella estudió mucho así que pasó el examen.'},
+    ]
+  },
+];
+
+(function buildConnGrid() {
+  const g = document.getElementById('conn-grid');
+  connData.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'conn-card';
+    d.style.background = c.bg; d.style.borderColor = c.border;
+    let exHtml = c.examples.map(e =>
+      `<div style="margin-bottom:6px;"><button class="sound-btn" onclick="event.stopPropagation();speak('${e.en.replace(/'/g,"\\'")}')">🔊</button> <span style="color:${c.color};">${e.en}</span><br><span style="font-size:12px;color:#55558a;">${e.es}</span></div>`
+    ).join('');
+    d.innerHTML = `<div class="conn-word" style="color:${c.color};">${c.word}</div><div class="conn-es" style="color:${c.color}cc;">${c.es}</div><div class="conn-use" style="color:#9999cc;">${c.use}</div><div class="conn-ex">${exHtml}</div>`;
+    g.appendChild(d);
+  });
+})();
+
+// ── DIALOG ───────────────────────────────────────────────────────────────
+const dialogLines = [
+  {sp:'Alex', color:'#f472b6', en:"Dad, I want to go to the movies tonight and then get some food. Are you in?", es:"Papá, quiero ir al cine esta noche y luego comer algo. ¿Te apuntas?"},
+  {sp:'Dad',  color:'#22d3ee', en:"I'd love to, but I'm a bit tired because I worked all day.", es:"Me encantaría, pero estoy un poco cansado porque trabajé todo el día."},
+  {sp:'Alex', color:'#f472b6', en:"Come on, it's Friday so you can relax this weekend!", es:"Vamos, es viernes así que puedes descansar este fin de semana."},
+  {sp:'Dad',  color:'#22d3ee', en:"True. Okay, but we have to be home by 11 because your sister has school tomorrow.", es:"Verdad. Está bien, pero tenemos que estar en casa a las 11 porque tu hermana tiene escuela mañana."},
+  {sp:'Alex', color:'#f472b6', en:"That's fine! The movie starts at 8 and it's only two hours long so we'll be back in time.", es:"¡Está bien! La película empieza a las 8 y solo dura dos horas así que llegaremos a tiempo."},
+  {sp:'Dad',  color:'#22d3ee', en:"Perfect. Let's go, and we can get burgers after the movie!", es:"Perfecto. Vamos, ¡y podemos comer hamburguesas después de la película!"},
+];
+let showTr = false, dialogPlaying = false, dialogIdx = 0;
+(function buildDialog() {
+  const c = document.getElementById('dialog-content');
+  dialogLines.forEach(l => {
+    const d = document.createElement('div'); d.className = 'dialog-line';
+    const safe = l.en.replace(/'/g, "\\'");
+    d.innerHTML = `<button class="sound-btn" onclick="speak('${safe}')">🔊</button><div><span class="dialog-sp" style="color:${l.color};">${l.sp}:</span> <span class="dialog-speech">${l.en}</span> <span class="dialog-tr"> — ${l.es}</span></div>`;
+    c.appendChild(d);
+  });
+})();
+function toggleTr() {
+  showTr = !showTr;
+  document.querySelectorAll('#dialog-content .dialog-tr').forEach(t => t.style.display = showTr ? 'inline' : 'none');
+  document.getElementById('btn-tr').textContent = showTr ? 'Ocultar traducción' : 'Mostrar traducción';
+}
+function playDialog() {
+  stopAll(); dialogIdx = 0; dialogPlaying = true;
+  document.getElementById('btn-dialog').classList.add('playing');
+  document.getElementById('dialog-status').textContent = 'Reproduciendo...';
+  playDLine();
+}
+function playDLine() {
+  if (dialogIdx >= dialogLines.length || !dialogPlaying) {
+    const b = document.getElementById('btn-dialog'); if (b) b.classList.remove('playing');
+    const s = document.getElementById('dialog-status'); if (s) s.textContent = 'Audio terminado ✓';
+    dialogPlaying = false; return;
+  }
+  const l = dialogLines[dialogIdx];
+  const s = document.getElementById('dialog-status'); if (s) s.textContent = l.sp + ': ' + l.en;
+  const u = new SpeechSynthesisUtterance(l.en); u.lang = 'en-US'; u.rate = 0.86; u.pitch = 1.05;
+  u.onend = () => { dialogIdx++; setTimeout(playDLine, 750); };
+  window.speechSynthesis.speak(u);
+}
+
+// ── LISTEN QS ────────────────────────────────────────────────────────────
+const listenQs = [
+  {q:'¿Por qué está cansado el papá?', opts:['Because it was Friday','Because he worked all day','Because he watched a movie','Because he was sick'], ans:'Because he worked all day'},
+  {q:'¿A qué hora tienen que estar en casa?', opts:['At 10 pm','At midnight','By 11 pm','By 9 pm'], ans:'By 11 pm'},
+  {q:'¿Qué van a comer después del cine?', opts:['Pizza','Tacos','Sushi','Burgers'], ans:'Burgers'},
+];
+(function buildListenQs() {
+  const c = document.getElementById('listen-qs');
+  listenQs.forEach((q, qi) => {
+    const d = document.createElement('div'); d.className = 'q-box';
+    const sh = [...q.opts].sort(() => Math.random() - .5);
+    d.innerHTML = `<div class="q-txt">${qi + 1}. ${q.q}</div><div class="opts" id="lq-${qi}"></div>`;
+    c.appendChild(d);
+    sh.forEach(o => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.classList.remove('ok','err')); if (o === q.ans) b.classList.add('ok'); else { b.classList.add('err'); d.querySelectorAll('.opt').forEach(x => { if (x.textContent === q.ans) x.classList.add('ok'); }); } };
+      document.getElementById('lq-' + qi).appendChild(b);
+    });
+  });
+})();
+
+// ── READING AUDIO ─────────────────────────────────────────────────────────
+const readPlain = "My brother just got a new job, and he is really excited about it. The office is far from home, but he doesn't mind because the salary is great. He wanted a change so he applied for the position last month. His new boss is strict but very fair. My brother works hard and always arrives on time. He sometimes stays late because there is a lot to do. The team is friendly, so he feels comfortable there. He is happy with his decision, and our whole family is proud of him. He was nervous at first, but now he feels confident. I think this job is perfect for him because he loves challenges. Everything worked out well, so we are all celebrating this weekend!";
+function playReading() {
+  stopAll();
+  document.getElementById('btn-read').classList.add('playing');
+  document.getElementById('read-status').textContent = 'Reproduciendo texto...';
+  const u = new SpeechSynthesisUtterance(readPlain); u.lang = 'en-US'; u.rate = 0.84; u.pitch = 1.0;
+  u.onend = () => { const b = document.getElementById('btn-read'); if (b) b.classList.remove('playing'); const s = document.getElementById('read-status'); if (s) s.textContent = 'Audio terminado ✓'; };
+  window.speechSynthesis.speak(u);
+}
+
+// ── READING QS ────────────────────────────────────────────────────────────
+const readingQs = [
+  {q:'¿Por qué al hermano no le importa que la oficina esté lejos?', opts:['Because it is fun','Because the salary is great','Because his friends work there','Because the boss is nice'], ans:'Because the salary is great'},
+  {q:'¿Cómo se sentía el hermano al principio?', opts:['Excited','Angry','Nervous','Bored'], ans:'Nervous'},
+  {q:'¿Por qué toda la familia celebra el fin de semana?', opts:['Because it is a holiday','Because everything worked out well','Because they won a prize','Because the boss invited them'], ans:'Because everything worked out well'},
+];
+(function buildReadingQs() {
+  const c = document.getElementById('reading-qs');
+  readingQs.forEach((q, qi) => {
+    const d = document.createElement('div'); d.className = 'q-box';
+    const sh = [...q.opts].sort(() => Math.random() - .5);
+    d.innerHTML = `<div class="q-txt">${qi + 1}. ${q.q}</div><div class="opts" id="rq-${qi}"></div>`;
+    c.appendChild(d);
+    sh.forEach(o => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.classList.remove('ok','err')); if (o === q.ans) b.classList.add('ok'); else { b.classList.add('err'); d.querySelectorAll('.opt').forEach(x => { if (x.textContent === q.ans) x.classList.add('ok'); }); } };
+      document.getElementById('rq-' + qi).appendChild(b);
+    });
+  });
+})();
+
+// ── QUIZ ─────────────────────────────────────────────────────────────────
+const quizData = [
+  {q:'I was hungry ___ I ordered a pizza.', opts:['and','but','because','so'], ans:'so', why:'SO indica resultado/consecuencia.', full:'I was hungry so I ordered a pizza.'},
+  {q:'She is kind ___ very helpful.', opts:['and','but','because','so'], ans:'and', why:'AND agrega ideas similares o positivas.', full:'She is kind and very helpful.'},
+  {q:"I wanted to sleep ___ I couldn't.", opts:['and','but','because','so'], ans:'but', why:'BUT introduce un contraste o algo inesperado.', full:"I wanted to sleep but I couldn't."},
+  {q:"He's late ___ there was a lot of traffic.", opts:['and','but','because','so'], ans:'because', why:'BECAUSE da la razón o causa.', full:"He's late because there was a lot of traffic."},
+  {q:'We studied hard ___ we passed the test.', opts:['and','but','because','so'], ans:'so', why:'SO muestra el resultado de estudiar.', full:'We studied hard so we passed the test.'},
+  {q:'I like cats ___ I prefer dogs.', opts:['and','but','because','so'], ans:'but', why:'BUT contrasta dos ideas opuestas.', full:'I like cats but I prefer dogs.'},
+  {q:'She was tired ___ she went to bed early.', opts:['and','but','because','so'], ans:'so', why:'SO: la consecuencia de estar cansada.', full:'She was tired so she went to bed early.'},
+  {q:"I can't eat that ___ I'm allergic.", opts:['and','but','because','so'], ans:'because', why:"BECAUSE explica la razón: 'por qué' no puede comer.", full:"I can't eat that because I'm allergic."},
+  {q:'He plays guitar ___ piano.', opts:['and','but','because','so'], ans:'and', why:'AND suma dos cosas que hace él.', full:'He plays guitar and piano.'},
+  {q:'It was cold ___ we went out anyway.', opts:['and','but','because','so'], ans:'but', why:'BUT: a pesar del frío, salieron — contraste.', full:'It was cold but we went out anyway.'},
+];
+let qIdx = 0, qSc = 0, qAns = false;
+function startQuiz() { qIdx = 0; qSc = 0; qAns = false; document.getElementById('quiz-score').style.display = 'none'; document.getElementById('qpbar').style.width = '0%'; showQ(); }
+function showQ() {
+  const qa = document.getElementById('quiz-area');
+  if (qIdx >= quizData.length) {
+    qa.innerHTML = ''; document.getElementById('quiz-score').style.display = 'block';
+    document.getElementById('qsnum').textContent = qSc + '/10';
+    document.getElementById('qsmsg').textContent = qSc < 5 ? '¡Sigan practicando! Ya casi.' : qSc < 8 ? '¡Muy bien! Ya dominan la mayoría.' : '¡Excelente! Son expertos en conectores.';
+    return;
+  }
+  qAns = false; document.getElementById('qpbar').style.width = ((qIdx / 10) * 100) + '%';
+  const q = quizData[qIdx];
+  const sh = [...q.opts].sort(() => Math.random() - .5);
+  qa.innerHTML = `<div class="q-box"><div class="q-txt">${qIdx + 1}. ${q.q}</div><div class="opts" id="opts"></div><div class="why-box" id="why-box"></div></div>`;
+  sh.forEach(o => {
+    const b = document.createElement('button'); b.className = 'opt'; b.textContent = o.toUpperCase();
+    b.onclick = () => {
+      if (qAns) return; qAns = true; speak(q.full);
+      document.querySelectorAll('#quiz-area .opt').forEach(x => x.classList.remove('ok','err'));
+      if (o === q.ans) { b.classList.add('ok'); qSc++; } else { b.classList.add('err'); document.querySelectorAll('#quiz-area .opt').forEach(x => { if (x.textContent === q.ans.toUpperCase()) x.classList.add('ok'); }); }
+      const wb = document.getElementById('why-box'); if (wb) { wb.style.display = 'block'; wb.textContent = '💡 ' + q.why; }
+      setTimeout(() => { qIdx++; showQ(); }, 1600);
+    };
+    document.getElementById('opts').appendChild(b);
+  });
+}
+startQuiz();
+
+// ── FILL ─────────────────────────────────────────────────────────────────
+const fillExs = [
+  {b:'I love music', a:'I play the guitar every day.', ans:'so', hint:'(consecuencia)', full:'I love music so I play the guitar every day.'},
+  {b:'He is tall', a:'very strong.', ans:'and', hint:'(sumar ideas)', full:'He is tall and very strong.'},
+  {b:'She wanted to come', a:'she was sick.', ans:'but', hint:'(contraste)', full:'She wanted to come but she was sick.'},
+  {b:'I stayed home', a:'it was raining outside.', ans:'because', hint:'(razón)', full:'I stayed home because it was raining outside.'},
+  {b:'The movie was long', a:'really boring.', ans:'and', hint:'(sumar características)', full:'The movie was long and really boring.'},
+  {b:'I was bored', a:'I called my friend.', ans:'so', hint:'(resultado)', full:'I was bored so I called my friend.'},
+  {b:'He speaks Spanish', a:'not English.', ans:'but', hint:'(contraste)', full:'He speaks Spanish but not English.'},
+  {b:"I didn't eat lunch", a:'I was not hungry.', ans:'because', hint:'(causa)', full:"I didn't eat lunch because I was not hungry."},
+  {b:'She studies', a:'works at the same time.', ans:'and', hint:'(sumar acciones)', full:'She studies and works at the same time.'},
+  {b:'The bag was expensive', a:'she bought it anyway.', ans:'but', hint:'(contraste con algo inesperado)', full:'The bag was expensive but she bought it anyway.'},
+];
+function buildFill() {
+  const c = document.getElementById('fill-area'); c.innerHTML = '';
+  fillExs.forEach((ex, i) => {
+    const row = document.createElement('div'); row.className = 'fill-row';
+    const safeF = ex.full.replace(/'/g, "\\'");
+    row.innerHTML = `<button class="sound-btn" onclick="speak('${safeF}')">🔊</button><div class="fill-sent"><span>${ex.b}</span><input class="fill-inp" id="fi-${i}" type="text" placeholder="___" autocomplete="off" style="width:105px;"/><span>${ex.a}</span></div><span class="fill-hint">${ex.hint}</span>`;
+    row.querySelector('input').dataset.ans = ex.ans.toLowerCase();
+    c.appendChild(row);
+  });
+}
+function checkFill() {
+  let sc = 0;
+  fillExs.forEach((_, i) => { const inp = document.getElementById('fi-' + i); if (!inp) return; if (inp.value.trim().toLowerCase() === inp.dataset.ans) { inp.className = 'fill-inp ok'; sc++; } else inp.className = 'fill-inp err'; });
+  document.getElementById('fill-score').style.display = 'block'; document.getElementById('fill-snum').textContent = sc + '/' + fillExs.length;
+}
+function revealFill() { fillExs.forEach((_, i) => { const inp = document.getElementById('fi-' + i); if (inp) { inp.value = inp.dataset.ans; inp.className = 'fill-inp ok'; } }); }
+function resetFill() { buildFill(); document.getElementById('fill-score').style.display = 'none'; }
+buildFill();
+
+// ── MEMORY ────────────────────────────────────────────────────────────────
+const memPairs = [
+  {en:'AND', es:'Para sumar ideas'},
+  {en:'BUT', es:'Para contrastar'},
+  {en:'BECAUSE', es:'Para dar razones'},
+  {en:'SO', es:'Para dar resultados'},
+  {en:'I like cats AND dogs.', es:'Me gustan los gatos y los perros.'},
+  {en:'I was tired BUT happy.', es:'Estaba cansado pero feliz.'},
+  {en:'Late BECAUSE of traffic.', es:'Tarde por el tráfico.'},
+  {en:'Hungry SO I ordered food.', es:'Hambre, así que pedí comida.'},
+];
+const memSpeakMap = {
+  'AND': 'I like cats and dogs.',
+  'BUT': 'I was tired but happy.',
+  'BECAUSE': 'I was late because of traffic.',
+  'SO': 'I was hungry so I ordered food.',
+  'I like cats AND dogs.': 'I like cats and dogs.',
+  'I was tired BUT happy.': 'I was tired but happy.',
+  'Late BECAUSE of traffic.': 'I was late because of traffic.',
+  'Hungry SO I ordered food.': 'I was hungry so I ordered food.',
+};
+let memFlipped = [], memMatched = 0;
+function startMemory() {
+  memFlipped = []; memMatched = 0; document.getElementById('mem-score').textContent = '0 / 8'; document.getElementById('mem-win').style.display = 'none';
+  const pairs = []; memPairs.forEach(p => { pairs.push({val:p.en,match:p.en,type:'en'}); pairs.push({val:p.es,match:p.en,type:'es'}); });
+  const sh = pairs.sort(() => Math.random() - .5);
+  const g = document.getElementById('mem-grid'); g.innerHTML = '';
+  sh.forEach(c => {
+    const d = document.createElement('div'); d.className = 'mem-card';
+    d.dataset.match = c.match; d.dataset.face = c.val; d.dataset.type = c.type;
+    d.innerHTML = '<span style="font-size:20px;">?</span>';
+    d.onclick = () => flipMem(d);
+    g.appendChild(d);
+  });
+}
+function flipMem(el) {
+  if (el.classList.contains('matched') || el.classList.contains('face') || memFlipped.length >= 2) return;
+  el.classList.add('face');
+  const color = el.dataset.type === 'en' ? '#f9a8d4' : '#c4b5fd';
+  el.innerHTML = `<span style="font-size:9px;color:#555;font-weight:700;">${el.dataset.type === 'en' ? 'EN' : 'ES'}</span><span style="font-size:11px;font-weight:800;color:${color};text-align:center;">${el.dataset.face}</span>`;
+  memFlipped.push(el);
+  if (memFlipped.length === 2) {
+    const [a, b] = memFlipped;
+    if (a.dataset.match === b.dataset.match && a !== b) {
+      const spk = memSpeakMap[a.dataset.match] || a.dataset.match;
+      speak(spk);
+      a.classList.add('matched'); b.classList.add('matched'); memMatched++;
+      document.getElementById('mem-score').textContent = memMatched + ' / 8';
+      if (memMatched === 8) document.getElementById('mem-win').style.display = 'block';
+      memFlipped = [];
+    } else {
+      setTimeout(() => {
+        a.classList.add('wf'); b.classList.add('wf');
+        setTimeout(() => { [a, b].forEach(x => { x.classList.remove('face','wf'); x.innerHTML = '<span style="font-size:20px;">?</span>'; }); memFlipped = []; }, 650);
+      }, 500);
+    }
+  }
+}
+startMemory();
+
+// ── HW DIALOG ────────────────────────────────────────────────────────────
+const hwDialogLines = [
+  {sp:'Alex', color:'#f472b6', en:"Dad, how was your day? You look tired.", es:"Papá, ¿cómo estuvo tu día? Te ves cansado."},
+  {sp:'Dad',  color:'#22d3ee', en:"It was a bad day because my boss was angry and there were many problems at work.", es:"Fue un mal día porque mi jefe estaba enojado y había muchos problemas en el trabajo."},
+  {sp:'Alex', color:'#f472b6', en:"That sounds rough! So what did you do when you got home?", es:"¡Suena difícil! ¿Y qué hiciste al llegar a casa?"},
+  {sp:'Dad',  color:'#22d3ee', en:"I ordered pizza and watched TV for a while. Simple but effective!", es:"Pedí pizza y vi televisión un rato. ¡Simple pero efectivo!"},
+  {sp:'Alex', color:'#f472b6', en:"Ha! Did you go to the gym? You said you wanted to.", es:"¡Ja! ¿Fuiste al gimnasio? Dijiste que querías ir."},
+  {sp:'Dad',  color:'#22d3ee', en:"No, I couldn't go because I was too tired. But I'll go tomorrow, I promise!", es:"No, no pude ir porque estaba muy cansado. ¡Pero iré mañana, lo prometo!"},
+];
+let hwTr = false, hwPlaying = false, hwIdx = 0;
+(function buildHWDialog() {
+  const c = document.getElementById('hw-dialog-content');
+  hwDialogLines.forEach(l => {
+    const d = document.createElement('div'); d.className = 'dialog-line';
+    const safe = l.en.replace(/'/g, "\\'");
+    d.innerHTML = `<button class="sound-btn" onclick="speak('${safe}')">🔊</button><div><span class="dialog-sp" style="color:${l.color};">${l.sp}:</span> <span class="dialog-speech">${l.en}</span> <span class="dialog-tr" style="display:none;"> — ${l.es}</span></div>`;
+    c.appendChild(d);
+  });
+})();
+function toggleHWTr() {
+  hwTr = !hwTr;
+  document.querySelectorAll('#hw-dialog-content .dialog-tr').forEach(t => t.style.display = hwTr ? 'inline' : 'none');
+  document.getElementById('hw-tr-btn').textContent = hwTr ? 'Ocultar traducción' : 'Mostrar traducción';
+}
+function playHWDialog() {
+  stopAll(); hwIdx = 0; hwPlaying = true;
+  document.getElementById('hw-d-btn').classList.add('playing');
+  document.getElementById('hw-d-status').textContent = 'Reproduciendo...';
+  playHWLine();
+}
+function playHWLine() {
+  if (hwIdx >= hwDialogLines.length || !hwPlaying) {
+    const b = document.getElementById('hw-d-btn'); if (b) b.classList.remove('playing');
+    const s = document.getElementById('hw-d-status'); if (s) s.textContent = 'Audio terminado ✓';
+    hwPlaying = false; return;
+  }
+  const l = hwDialogLines[hwIdx];
+  const s = document.getElementById('hw-d-status'); if (s) s.textContent = l.sp + ': ' + l.en;
+  const u = new SpeechSynthesisUtterance(l.en); u.lang = 'en-US'; u.rate = 0.86; u.pitch = 1.05;
+  u.onend = () => { hwIdx++; setTimeout(playHWLine, 750); };
+  window.speechSynthesis.speak(u);
+}
+
+// ── HW READING ────────────────────────────────────────────────────────────
+const hwReadText = "My friend Lucia loves cooking, and she is very good at it. She wanted to open a restaurant, but she didn't have enough money. She started saving because her dream was important to her. She worked two jobs, so she was always tired. After two years, she had enough money, and she finally opened her restaurant. The food was delicious but the location was not great. She was worried because there were not many customers at first. She started using social media, so more people found out about her place. Now the restaurant is full every weekend, and she is very proud. It was hard but totally worth it!";
+function playHWReading() {
+  stopAll();
+  document.getElementById('hw-r-btn').classList.add('playing');
+  document.getElementById('hw-r-status').textContent = 'Reproduciendo texto...';
+  const u = new SpeechSynthesisUtterance(hwReadText); u.lang = 'en-US'; u.rate = 0.84; u.pitch = 1.0;
+  u.onend = () => { const b = document.getElementById('hw-r-btn'); if (b) b.classList.remove('playing'); const s = document.getElementById('hw-r-status'); if (s) s.textContent = 'Audio terminado ✓'; };
+  window.speechSynthesis.speak(u);
+}
+
+// ── HW FILL ───────────────────────────────────────────────────────────────
+const hwFillExs = [
+  {b:'I love sports', a:'I exercise every day.', ans:'so', hint:'(consecuencia)', full:'I love sports so I exercise every day.'},
+  {b:'He is funny', a:'very kind.', ans:'and', hint:'(sumar ideas)', full:'He is funny and very kind.'},
+  {b:'She went to the party', a:'she was sick.', ans:'but', hint:'(contraste)', full:'She went to the party but she was sick.'},
+  {b:"We can't go out", a:'it is raining.', ans:'because', hint:'(razón)', full:"We can't go out because it is raining."},
+  {b:'I was bored at home', a:'I called my friend.', ans:'so', hint:'(resultado)', full:'I was bored at home so I called my friend.'},
+  {b:'He speaks French', a:'not Spanish.', ans:'but', hint:'(contraste)', full:'He speaks French but not Spanish.'},
+  {b:'She reads', a:'writes every day.', ans:'and', hint:'(sumar acciones)', full:'She reads and writes every day.'},
+  {b:'I stayed in', a:'I had a lot of homework.', ans:'because', hint:'(causa)', full:'I stayed in because I had a lot of homework.'},
+];
+function buildHWFill() {
+  const c = document.getElementById('hw-fill-area'); c.innerHTML = '';
+  hwFillExs.forEach((ex, i) => {
+    const row = document.createElement('div'); row.className = 'fill-row';
+    const safeF = ex.full.replace(/'/g, "\\'");
+    row.innerHTML = `<button class="sound-btn" onclick="speak('${safeF}')">🔊</button><div class="fill-sent"><span>${ex.b}</span><input class="fill-inp" id="hwfi-${i}" type="text" placeholder="___" autocomplete="off" style="width:105px;"/><span>${ex.a}</span></div><span class="fill-hint">${ex.hint}</span>`;
+    row.querySelector('input').dataset.ans = ex.ans.toLowerCase();
+    c.appendChild(row);
+  });
+}
+function checkHWFill() {
+  let sc = 0;
+  hwFillExs.forEach((_, i) => { const inp = document.getElementById('hwfi-' + i); if (!inp) return; if (inp.value.trim().toLowerCase() === inp.dataset.ans) { inp.className = 'fill-inp ok'; sc++; } else inp.className = 'fill-inp err'; });
+  document.getElementById('hw-fill-score').style.display = 'block'; document.getElementById('hw-fill-snum').textContent = sc + '/' + hwFillExs.length;
+}
+function revealHWFill() { hwFillExs.forEach((_, i) => { const inp = document.getElementById('hwfi-' + i); if (inp) { inp.value = inp.dataset.ans; inp.className = 'fill-inp ok'; } }); }
+function resetHWFill() { buildHWFill(); document.getElementById('hw-fill-score').style.display = 'none'; }
+buildHWFill();
+
+// ── STOP ALL ───────────────────────────────────────────────────────────────
+function stopAll() {
+  dialogPlaying = false; hwPlaying = false;
+  window.speechSynthesis.cancel();
+  ['btn-dialog','btn-read','hw-d-btn','hw-r-btn'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('playing'); });
+  ['dialog-status','read-status','hw-d-status','hw-r-status'].forEach(id => { const el = document.getElementById(id); if (el && el.textContent.includes('Reproduciendo')) el.textContent = 'Audio detenido'; });
+}
+</script>
+</body>
+</html>
